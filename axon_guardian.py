@@ -24,10 +24,15 @@ def archivo_culpable(stderr: str):
     return None
 
 
-def rollback_si_actualizacion():
-    """Si el commit actual no es el último bueno, vuelve a él. True si ha hecho rollback."""
-    if not updater.is_repo() or not updater.GOOD.exists():
+def rollback_si_actualizacion(err="", duracion=0):
+    """Vuelve al último commit bueno SOLO si AXON acaba de bajar una actualización de GitHub
+    y ha petado con un error real al arrancar (no si lo has cerrado tú o has tocado archivos a mano)."""
+    marca = updater.config.DATA / "pulled_from"
+    if not updater.is_repo() or not updater.GOOD.exists() or not marca.exists():
         return False
+    if "Traceback" not in err or duracion > 120:
+        return False
+    marca.unlink(missing_ok=True)
     bueno = updater.GOOD.read_text(encoding="utf-8").strip()
     actual = updater.head()
     if not bueno or bueno == actual:
@@ -53,10 +58,15 @@ def main():
             continue
         if p.returncode == 0:
             break
+        if "Traceback" not in (p.stderr or ""):
+            # lo han cerrado desde fuera (Administrador de tareas) o se apagó sin error: solo relanzar
+            log(f"[guardian] AXON se cerró sin error (código {p.returncode}), lo relanzo")
+            time.sleep(3)
+            continue
         err = p.stderr[-6000:]
         log(f"[guardian] AXON se cayó (código {p.returncode}):\n{err}")
         fallos = fallos + 1 if time.time() - inicio < 120 else 1
-        if rollback_si_actualizacion():
+        if rollback_si_actualizacion(err, time.time() - inicio):
             time.sleep(3)
             continue
         culpable = archivo_culpable(err)

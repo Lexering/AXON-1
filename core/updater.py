@@ -79,6 +79,7 @@ def check_now(restart_if_needed=True) -> str:
     elif had_repairs:
         git("push", "origin", branch)
     new = head()
+    (config.DATA / "pulled_from").write_text(old, encoding="utf-8")  # para el rollback del guardián
     changed = git("diff", "--name-only", old, new)[1].splitlines()
     log_msg = git("log", "--oneline", f"{old}..{new}")[1]
     log(f"[updater] {old[:7]} -> {new[:7]}\n{log_msg}")
@@ -109,6 +110,7 @@ def mark_good_later(seconds=120):
     def _mark():
         if is_repo():
             GOOD.write_text(head(), encoding="utf-8")
+            (config.DATA / "pulled_from").unlink(missing_ok=True)
     threading.Timer(seconds, _mark).start()
 
 

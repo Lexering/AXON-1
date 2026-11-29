@@ -61,6 +61,14 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if self.path.startswith("/hud"):  # fondo de pantalla servido por AXON (para Lively en modo URL)
+            body = (config.ROOT / "fondo" / "index.html").read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if not self._auth():
             return self._json(401, {"error": "token"})
         if self.path == "/api/status":

@@ -105,6 +105,7 @@ function livelyPropertyListener(name, val){
   if(name === "neuronas"){ CONFIG.neuronas = +val; initNet(); }
   refresh();
 }
+if(location.protocol.startsWith("http")) CONFIG.url = location.origin;  // servido por AXON en /hud
 const q = new URLSearchParams(location.search);
 if(q.get("token")) CONFIG.token = q.get("token");
 
