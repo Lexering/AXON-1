@@ -1,0 +1,12 @@
+{
+  "AppVersion": "1.0.0.0",
+  "Title": "AXON HUD",
+  "Desc": "Fondo animado de AXON con datos en directo: CPU, RAM, disco, Albertos y eventos.",
+  "Author": "Ouail",
+  "License": "",
+  "Contact": "",
+  "Type": 1,
+  "FileName": "index.html",
+  "Arguments": null,
+  "IsAbsolutePath": false
+}

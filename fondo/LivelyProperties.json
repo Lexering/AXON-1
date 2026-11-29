@@ -1,0 +1,20 @@
+{
+  "token": {
+    "type": "textbox",
+    "value": "",
+    "text": "Token de AXON (AXON_WEB_TOKEN del .env)"
+  },
+  "url": {
+    "type": "textbox",
+    "value": "http://127.0.0.1:7777",
+    "text": "Dirección de AXON"
+  },
+  "neuronas": {
+    "type": "slider",
+    "value": 70,
+    "text": "Neuronas de fondo",
+    "min": 20,
+    "max": 160,
+    "step": 10
+  }
+}

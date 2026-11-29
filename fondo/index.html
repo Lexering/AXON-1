@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>AXON HUD</title>
+<style>
+:root{--g:#39ff8f;--c:#3ad7ff;--dim:#4d6470;--red:#ff4d6a;--bg:#030507}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:#cfe3ea;
+  font-family:"Cascadia Code",Consolas,ui-monospace,monospace;cursor:default;user-select:none}
+canvas{position:fixed;inset:0}
+.vig{position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.75) 100%)}
+.scan{position:fixed;inset:0;pointer-events:none;opacity:.06;
+  background:repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 3px)}
+/* núcleo central */
+#core{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(42vh,520px);aspect-ratio:1}
+#core svg{width:100%;height:100%;overflow:visible}
+.ring{fill:none;stroke-linecap:round;transform-origin:250px 250px}
+.r1{stroke:var(--c);stroke-width:1.5;stroke-dasharray:4 10;opacity:.6;animation:spin 40s linear infinite}
+.r2{stroke:var(--g);stroke-width:3;stroke-dasharray:220 120 60 140;opacity:.85;animation:spin 18s linear infinite reverse}
+.r3{stroke:var(--c);stroke-width:1;stroke-dasharray:1 6;opacity:.5;animation:spin 70s linear infinite}
+.r4{stroke:var(--g);stroke-width:8;stroke-dasharray:30 600;opacity:.5;animation:spin 7s linear infinite}
+.gauge{fill:none;stroke-width:6;stroke-linecap:round;transform:rotate(-90deg);transform-origin:250px 250px;transition:stroke-dashoffset 1.2s ease,stroke .5s}
+.track{fill:none;stroke:#0f1c22;stroke-width:6}
+@keyframes spin{to{transform:rotate(360deg)}}
+#name{font-size:46px;font-weight:700;letter-spacing:14px;fill:var(--g);text-anchor:middle;
+  filter:drop-shadow(0 0 12px rgba(57,255,143,.6))}
+#sub{font-size:12px;letter-spacing:5px;fill:var(--dim);text-anchor:middle}
+#state{font-size:13px;letter-spacing:6px;text-anchor:middle}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+/* paneles */
+.panel{position:fixed;padding:14px 18px;border:1px solid rgba(58,215,255,.18);background:rgba(5,12,16,.55);
+  backdrop-filter:blur(3px);min-width:270px}
+.panel h3{font-size:10px;letter-spacing:4px;color:var(--c);margin-bottom:10px;font-weight:400}
+.panel::before,.panel::after{content:"";position:absolute;width:12px;height:12px;border:1px solid var(--g)}
+.panel::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.panel::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+#clock{top:6vh;right:4vw;text-align:right;min-width:0}
+#hora{font-size:64px;font-weight:300;color:#fff;letter-spacing:2px;line-height:1}
+#fecha{font-size:13px;color:var(--dim);letter-spacing:3px;margin-top:6px;text-transform:uppercase}
+#sys{top:6vh;left:4vw}
+.bar{margin:9px 0}.bar span{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.bar span b{color:var(--g);font-weight:400}
+.bar i{display:block;height:3px;background:#0f1c22;position:relative;overflow:hidden}
+.bar i::after{content:"";position:absolute;inset:0;width:var(--w,0%);background:linear-gradient(90deg,var(--c),var(--g));transition:width 1.2s}
+.bar.hot i::after{background:linear-gradient(90deg,#ffb84d,var(--red))}
+#info{font-size:11px;color:var(--dim);margin-top:12px;line-height:1.7}
+#info b{color:#cfe3ea;font-weight:400}
+#alb{bottom:8vh;left:4vw;max-width:360px}
+.al{font-size:12px;display:flex;gap:10px;align-items:center;padding:3px 0}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}.on{background:var(--g);box-shadow:0 0 8px var(--g)}.off{background:var(--red)}
+.al small{color:var(--dim);margin-left:auto}
+#log{bottom:8vh;right:4vw;width:min(560px,40vw)}
+#ev{font-size:11px;line-height:1.75;color:var(--dim);white-space:nowrap;overflow:hidden}
+#ev div{overflow:hidden;text-overflow:ellipsis}
+#ev div:last-child{color:#cfe3ea}
+#ev .w{color:#ffb84d}
+.empty{color:var(--dim);font-size:11px}
+#ticker{position:fixed;bottom:2.2vh;left:0;right:0;text-align:center;font-size:10px;letter-spacing:4px;color:var(--dim)}
+.offline #name{fill:var(--red);filter:drop-shadow(0 0 12px rgba(255,77,106,.6))}
+.offline .r2,.offline .r4{stroke:var(--red)}
+.offline .panel:not(#clock){opacity:.35;filter:grayscale(1);transition:.6s}
+</style></head>
+<body>
+<canvas id="net"></canvas><div class="vig"></div><div class="scan"></div>
+
+<div id="core"><svg viewBox="0 0 500 500">
+  <circle class="ring r3" cx="250" cy="250" r="240"/>
+  <circle class="ring r1" cx="250" cy="250" r="215"/>
+  <circle class="track" cx="250" cy="250" r="190"/>
+  <circle id="gCpu" class="gauge" cx="250" cy="250" r="190" stroke="#3ad7ff"/>
+  <circle class="track" cx="250" cy="250" r="176"/>
+  <circle id="gRam" class="gauge" cx="250" cy="250" r="176" stroke="#39ff8f"/>
+  <circle class="ring r2" cx="250" cy="250" r="150"/>
+  <circle class="ring r4" cx="250" cy="250" r="128"/>
+  <text id="name" x="250" y="262">AXON</text>
+  <text id="sub" x="250" y="292">ADMIN · OUAIL</text>
+  <text id="state" class="pulse" x="250" y="330" fill="#39ff8f">CONECTANDO</text>
+</svg></div>
+
+<div id="clock" class="panel"><div id="hora">--:--</div><div id="fecha"></div></div>
+
+<div id="sys" class="panel"><h3>SISTEMA</h3>
+  <div class="bar" id="bCpu"><span>CPU <b>–</b></span><i></i></div>
+  <div class="bar" id="bRam"><span>RAM <b>–</b></span><i></i></div>
+  <div class="bar" id="bDsk"><span>DISCO <b>–</b></span><i></i></div>
+  <div id="info">CEREBROS <b id="prov">–</b><br>HERRAMIENTAS <b id="ntools">–</b> · ACTIVO <b id="up">–</b></div>
+</div>
+
+<div id="alb" class="panel"><h3>CENTRO DE CONTROL · ALBERTOS</h3><div id="albl"><div class="empty">Ningún Alberto conectado</div></div></div>
+
+<div id="log" class="panel"><h3>EVENTOS</h3><div id="ev"><div class="empty">Sin eventos</div></div></div>
+
+<div id="ticker">AXON · SISTEMA AUTORREPARABLE · AUTOACTUALIZACIÓN DESDE GITHUB</div>
+
+<script>
+/* ===== CONFIGURACIÓN =====
+   El token se pone en Lively (Personalizar) o aquí abajo. */
+let CONFIG = { token: "", url: "http://127.0.0.1:7777", neuronas: 70 };
+
+// Lively llama a esta función con los ajustes de LivelyProperties.json
+function livelyPropertyListener(name, val){
+  if(name === "token") CONFIG.token = String(val).trim();
+  if(name === "url") CONFIG.url = String(val).trim().replace(/\/$/,"");
+  if(name === "neuronas"){ CONFIG.neuronas = +val; initNet(); }
+  refresh();
+}
+const q = new URLSearchParams(location.search);
+if(q.get("token")) CONFIG.token = q.get("token");
+
+/* ===== Reloj ===== */
+const DIAS=["DOMINGO","LUNES","MARTES","MIÉRCOLES","JUEVES","VIERNES","SÁBADO"];
+function clock(){const d=new Date();
+  document.getElementById("hora").textContent=d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
+  document.getElementById("fecha").textContent=DIAS[d.getDay()]+" · "+d.toLocaleDateString("es-ES",{day:"2-digit",month:"long",year:"numeric"});}
+clock();setInterval(clock,1000);
+
+/* ===== Red de neuronas ===== */
+const cv=document.getElementById("net"),cx=cv.getContext("2d");let W,H,nodes=[],pulses=[],activity=.3;
+function size(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio}
+function initNet(){size();nodes=Array.from({length:CONFIG.neuronas},()=>({x:Math.random()*W,y:Math.random()*H,
+  vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:Math.random()*1.8+.6}))}
+addEventListener("resize",initNet);initNet();
+const LINK=()=>Math.min(W,H)*.16;
+function frame(){
+  cx.clearRect(0,0,W,H);const L=LINK(),off=document.body.classList.contains("offline");
+  const col=off?"255,77,106":"58,215,255";
+  for(const n of nodes){n.x+=n.vx;n.y+=n.vy;if(n.x<0||n.x>W)n.vx*=-1;if(n.y<0||n.y>H)n.vy*=-1}
+  for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
+    const a=nodes[i],b=nodes[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(d<L){cx.strokeStyle=`rgba(${col},${(1-d/L)*.38})`;cx.lineWidth=devicePixelRatio*.7;
+      cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke();
+      if(!off&&Math.random()<.0009*(1+activity*4))pulses.push({a,b,t:0})}}
+  for(const n of nodes){cx.fillStyle=`rgba(${col},.85)`;cx.beginPath();cx.arc(n.x,n.y,n.r*devicePixelRatio,0,7);cx.fill()}
+  pulses=pulses.filter(p=>p.t<=1);for(const p of pulses){p.t+=.012;
+    const x=p.a.x+(p.b.x-p.a.x)*p.t,y=p.a.y+(p.b.y-p.a.y)*p.t;
+    cx.fillStyle="rgba(57,255,143,.95)";cx.shadowColor="#39ff8f";cx.shadowBlur=10;
+    cx.beginPath();cx.arc(x,y,2*devicePixelRatio,0,7);cx.fill();cx.shadowBlur=0}
+  requestAnimationFrame(frame)}
+frame();
+
+/* ===== Datos de AXON ===== */
+const C1=2*Math.PI*190,C2=2*Math.PI*176;
+["gCpu","gRam"].forEach((id,i)=>{const g=document.getElementById(id),c=i?C2:C1;g.style.strokeDasharray=c;g.style.strokeDashoffset=c});
+function gauge(id,c,v){document.getElementById(id).style.strokeDashoffset=c*(1-v/100)}
+function bar(id,v){const e=document.getElementById(id);e.querySelector("b").textContent=Math.round(v)+"%";
+  e.querySelector("i").style.setProperty("--w",v+"%");e.classList.toggle("hot",v>85)}
+function esc(s){return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function setState(txt,ok){const s=document.getElementById("state");s.textContent=txt;s.setAttribute("fill",ok?"#39ff8f":"#ff4d6a");
+  document.body.classList.toggle("offline",!ok)}
+
+async function refresh(){
+  if(!CONFIG.token){setState("FALTA TOKEN",false);return}
+  try{
+    const r=await fetch(CONFIG.url+"/api/status",{headers:{"X-Axon-Token":CONFIG.token},cache:"no-store"});
+    if(r.status===401){setState("TOKEN INCORRECTO",false);return}
+    const s=await r.json();
+    setState("ONLINE",true);activity=s.cpu/100;
+    gauge("gCpu",C1,s.cpu);gauge("gRam",C2,s.ram);
+    bar("bCpu",s.cpu);bar("bRam",s.ram);bar("bDsk",s.disco??0);
+    document.getElementById("prov").textContent=s.providers.join(" → ").toUpperCase();
+    document.getElementById("ntools").textContent=s.tools.length;
+    const h=s.uptime_h;document.getElementById("up").textContent=h<1?Math.round(h*60)+" MIN":h.toFixed(1)+" H";
+    const al=document.getElementById("albl");
+    al.innerHTML=s.albertos.length?s.albertos.map(a=>`<div class="al"><span class="dot ${a.online?"on":"off"}"></span>${esc(a.nombre)}
+      <small>${esc(a.dueno)} · ${a.online?"online":"hace "+Math.round(a.hace_seg/60)+" min"}</small></div>`).join("")
+      :'<div class="empty">Ningún Alberto conectado</div>';
+    const ev=s.eventos||[];
+    document.getElementById("ev").innerHTML=ev.length?ev.map(l=>`<div class="${/AVISO|⚠|💀|⏪/.test(l)?"w":""}">${esc(l.replace(/^\[\d{4}-\d\d-\d\d /,"["))}</div>`).join("")
+      :'<div class="empty">Sin eventos</div>';
+  }catch(e){setState("OFFLINE",false);gauge("gCpu",C1,0);gauge("gRam",C2,0)}
+}
+refresh();setInterval(refresh,5000);
+</script>
+</body></html>
