@@ -1,0 +1,7 @@
+.env
+venv/
+data/
+logs/
+.axon_backups/
+__pycache__/
+backups_cifrados/

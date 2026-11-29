@@ -1,0 +1,6 @@
+requests
+psutil
+cryptography
+SpeechRecognition
+pyttsx3
+pyaudio
