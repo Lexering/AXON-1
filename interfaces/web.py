@@ -10,6 +10,17 @@ START = time.time()
 PAGE = (config.ROOT / "web" / "panel.html")
 
 
+def _eventos(n=6):
+    """Últimos avisos importantes del log (para el fondo de pantalla)."""
+    f = config.LOGS / "axon.log"
+    if not f.exists():
+        return []
+    claves = ("[AVISO]", "[updater]", "[repair]", "[telegram]", "[guardian]", "arrancando")
+    lineas = [l for l in f.read_text(encoding="utf-8", errors="replace").splitlines()[-400:]
+              if l.startswith("[") and any(k in l for k in claves)]
+    return [l[:140] for l in lineas[-n:]]
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -23,8 +34,20 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
+        self._cors()
         self.end_headers()
         self.wfile.write(body)
+
+    def _cors(self):
+        # permite que el fondo de pantalla (Lively) lea los datos; todo sigue protegido por token
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Headers", "X-Axon-Token, Content-Type")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self._cors()
+        self.end_headers()
 
     def _body(self):
         n = int(self.headers.get("Content-Length", 0))
@@ -46,7 +69,9 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {
                 "uptime_h": round((time.time() - START) / 3600, 2), "providers": config.PROVIDERS,
                 "tools": sorted(tools.REGISTRY), "cpu": psutil.cpu_percent(),
-                "ram": psutil.virtual_memory().percent, "albertos": estado()})
+                "ram": psutil.virtual_memory().percent, "albertos": estado(),
+                "disco": psutil.disk_usage(str(config.ROOT.anchor)).percent,
+                "eventos": _eventos()})
         if self.path == "/api/repairs":
             f = config.LOGS / "repairs.log"
             return self._json(200, {"log": f.read_text(encoding="utf-8")[-5000:] if f.exists() else ""})
