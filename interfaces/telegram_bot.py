@@ -19,16 +19,37 @@ def run():
     if not config.TELEGRAM_TOKEN:
         log("[telegram] sin TELEGRAM_BOT_TOKEN, desactivado")
         return
+    # comprobar el token y avisar en pantalla
+    try:
+        me = requests.get(f"{API}/getMe", timeout=20).json()
+    except Exception as e:
+        print(f"[Telegram] ❌ Sin conexión con Telegram: {e}")
+        log(f"[telegram] sin conexión: {e}")
+        return
+    if not me.get("ok"):
+        print(f"[Telegram] ❌ Token inválido: {me.get('description')}. Revisa TELEGRAM_BOT_TOKEN en .env")
+        log(f"[telegram] token inválido: {me}")
+        return
+    # si el bot tenía un webhook de otro programa, getUpdates no recibe nada: quitarlo
+    requests.get(f"{API}/deleteWebhook", timeout=20)
+    aviso = "" if config.TELEGRAM_ADMIN_ID else " (falta TELEGRAM_ADMIN_ID: escríbele /id)"
+    print(f"[Telegram] ✅ Conectado como @{me['result']['username']}{aviso}")
+    log(f"[telegram] escuchando como @{me['result']['username']}")
     if config.TELEGRAM_ADMIN_ID:
         add_listener(lambda m: send(config.TELEGRAM_ADMIN_ID, m))
     offset = 0
-    log("[telegram] escuchando")
     while True:
         try:
             r = requests.get(f"{API}/getUpdates", params={"timeout": 50, "offset": offset}, timeout=60).json()
         except Exception as e:
             log(f"[telegram] {e}")
             time.sleep(5)
+            continue
+        if not r.get("ok"):
+            log(f"[telegram] error de Telegram: {r.get('error_code')} {r.get('description')}")
+            if r.get("error_code") == 409:
+                print("[Telegram] ⚠️ Otro programa está usando este mismo bot (¿Alberto?). Ciérralo o usa un bot nuevo.")
+            time.sleep(10)
             continue
         for u in r.get("result", []):
             offset = u["update_id"] + 1

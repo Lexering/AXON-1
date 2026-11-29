@@ -43,7 +43,7 @@ def _commit_local_repairs():
     stamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
     git("add", "-u")
     git("-c", "user.name=AXON", "-c", "user.email=axon@local",
-        "commit", "-m", f"AXON: autorreparación {stamp}")
+        "commit", "-m", f"AXON: cambios locales {stamp}")
     return True
 
 
