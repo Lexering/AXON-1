@@ -40,7 +40,7 @@ def _gemini_wav(text: str) -> bytes:
     for model in MODELS:
         url = (f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
                f"?key={config.GEMINI_KEY}")
-        r = requests.post(url, json=body, timeout=60)
+        r = requests.post(url, json=body, timeout=25)
         if r.status_code != 200:
             last = f"{model} {r.status_code}: {r.text[:150]}"
             if r.status_code == 429:
@@ -82,6 +82,24 @@ def _windows_voice(text: str):
     _fallback.runAndWait()
 
 
+def _sapi(text: str):
+    """Voz integrada de Windows vía PowerShell: no necesita instalar nada."""
+    import os
+    import subprocess
+    if os.name != "nt":
+        raise RuntimeError("solo Windows")
+    t = text.replace("'", "''")
+    ps = ("Add-Type -AssemblyName System.Speech; $s=New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+          "try { $v=$s.GetInstalledVoices() | ?{ $_.VoiceInfo.Culture.Name -like 'es*' } | select -First 1; "
+          "if($v){ $s.SelectVoice($v.VoiceInfo.Name) } } catch {}; $s.Rate=1; "
+          f"$s.Speak('{t}')")
+    subprocess.run(["powershell", "-NoProfile", "-Command", ps], timeout=120,
+                   creationflags=0x08000000)  # sin ventana
+
+
+MOTOR = config.get("AXON_TTS_MOTOR", "gemini").lower()   # gemini (voz de Alberto) o windows (rápida, sin límites)
+
+
 def say(text: str):
     """Dice el texto en voz alta (bloquea hasta terminar)."""
     global _cooldown
@@ -89,15 +107,20 @@ def say(text: str):
     if not text:
         return
     with _lock:
-        if time.time() > _cooldown:
+        if MOTOR == "gemini" and time.time() > _cooldown:
             try:
                 _play_wav(_gemini_wav(text))
                 return
             except Exception as e:
-                log(f"[voz] Gemini TTS falló, uso la voz de Windows: {e}")
-                if "429" in str(e):
-                    _cooldown = time.time() + 600   # límite gratis: 10 min con la voz de Windows
+                log(f"[voz] Gemini TTS falló, uso la voz de Windows: {str(e)[:200]}")
+                # límite gratis agotado: 30 min sin intentarlo; otro fallo: 2 min
+                _cooldown = time.time() + (1800 if "429" in str(e) else 120)
         try:
             _windows_voice(text)
+            return
         except Exception as e:
-            log(f"[voz] tampoco hay voz de Windows: {e}")
+            log(f"[voz] pyttsx3 no disponible ({e.__class__.__name__}), uso la voz integrada de Windows")
+        try:
+            _sapi(text)
+        except Exception as e:
+            log(f"[voz] no hay ninguna voz disponible: {e}")
