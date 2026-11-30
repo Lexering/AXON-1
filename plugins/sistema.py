@@ -88,3 +88,10 @@ def recordar(clave: str, valor: str):
 def olvidar(clave: str):
     memory.forget(clave)
     return f"Olvidado: {clave}"
+
+
+@tool("Dice un texto en voz alta por los altavoces del PC con la voz de AXON (la de Alberto, «Charon»).")
+def hablar(texto: str):
+    from core import tts
+    tts.say(texto)
+    return "Dicho."
