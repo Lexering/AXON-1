@@ -4,6 +4,7 @@ import threading
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import core.nowindow  # noqa: E402,F401  (lo primero: nada de ventanas negras)
 
 from core import config, tools                     # noqa: E402
 from core.log import log                           # noqa: E402
@@ -35,7 +36,10 @@ def main():
         _thread(web.run, "web")
     if config.ENABLE_TELEGRAM:
         _thread(telegram_bot.run, "telegram")
-    if config.ENABLE_VOICE:
+    if config.get_bool("AXON_LIVE", True):
+        from core import live
+        _thread(live.run, "voz-live")      # voz en tiempo real como Alberto
+    elif config.ENABLE_VOICE:
         _thread(voice.run, "voz")
     if config.get_bool("AXON_AUTO_UPDATE", True):
         _thread(updater.run, "updater")

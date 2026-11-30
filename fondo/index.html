@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <title>AXON HUD</title>
 <style>
-:root{--g:#39ff8f;--c:#3ad7ff;--dim:#4d6470;--red:#ff4d6a;--bg:#030507}
+:root{--g:#39ff8f;--c:#3ad7ff;--dim:#4d6470;--red:#ff4d6a;--bg:#030507;--amber:#ffb84d}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:#cfe3ea;
   font-family:"Cascadia Code",Consolas,ui-monospace,monospace;cursor:default;user-select:none}
@@ -56,6 +56,27 @@ canvas{position:fixed;inset:0}
 #ev div:last-child{color:#cfe3ea}
 #ev .w{color:#ffb84d}
 .empty{color:var(--dim);font-size:11px}
+/* conversación */
+#chat{bottom:15vh;right:4vw;width:min(560px,38vw);max-height:42vh;display:flex;flex-direction:column}
+#conv{overflow:hidden;display:flex;flex-direction:column;gap:7px;font-size:13px;line-height:1.5;mask-image:linear-gradient(to bottom,transparent 0,#000 18%)}
+#conv .u{color:#9fdcff;text-align:right}#conv .u::before{content:"TÚ  ";color:var(--dim);font-size:10px}
+#conv .a{color:#e8fff2}#conv .a::before{content:"AXON  ";color:var(--g);font-size:10px;letter-spacing:2px}
+#conv .t{color:var(--dim);font-size:11px}
+#ev{display:none}
+/* barra para escribir */
+#bar{position:fixed;left:50%;bottom:6.5vh;transform:translateX(-50%);display:flex;gap:10px;align-items:center;z-index:5}
+#txt{width:min(560px,44vw);background:rgba(5,12,16,.75);border:1px solid rgba(58,215,255,.3);border-radius:24px;
+  color:#fff;padding:12px 18px;font:inherit;font-size:14px;outline:0;backdrop-filter:blur(4px)}
+#txt:focus{border-color:var(--g);box-shadow:0 0 14px rgba(57,255,143,.25)}
+.rb{width:46px;height:46px;border-radius:50%;border:1px solid rgba(58,215,255,.3);background:rgba(5,12,16,.75);color:var(--g);
+  font-size:18px;cursor:pointer;display:grid;place-items:center}
+.rb:hover{border-color:var(--g)}
+#bMic.mute{color:var(--red);border-color:var(--red)}
+#core{cursor:pointer}
+body.s-hablando .r4{animation-duration:1.6s;stroke:var(--c)}
+body.s-hablando .r2{animation-duration:6s}
+body.s-pensando .r4{animation-duration:2.5s;stroke:var(--amber)}
+body.s-silenciado .r2,body.s-silenciado .r4{stroke:var(--dim);animation-play-state:paused}
 #ticker{position:fixed;bottom:2.2vh;left:0;right:0;text-align:center;font-size:10px;letter-spacing:4px;color:var(--dim)}
 .offline #name{fill:var(--red);filter:drop-shadow(0 0 12px rgba(255,77,106,.6))}
 .offline .r2,.offline .r4{stroke:var(--red)}
@@ -89,9 +110,15 @@ canvas{position:fixed;inset:0}
 
 <div id="alb" class="panel"><h3>CENTRO DE CONTROL · ALBERTOS</h3><div id="albl"><div class="empty">Ningún Alberto conectado</div></div></div>
 
-<div id="log" class="panel"><h3>EVENTOS</h3><div id="ev"><div class="empty">Sin eventos</div></div></div>
+<div id="chat" class="panel"><h3>CONVERSACIÓN</h3><div id="conv"><div class="t">Háblame o escríbeme abajo.</div></div><div id="ev"></div></div>
 
-<div id="ticker">AXON · SISTEMA AUTORREPARABLE · AUTOACTUALIZACIÓN DESDE GITHUB</div>
+<div id="bar">
+  <button class="rb" id="bMic" title="Silenciar / activar el micro">🎤</button>
+  <input id="txt" placeholder="Escríbele a AXON…" autocomplete="off">
+  <button class="rb" id="bStop" title="Que se calle">⏹</button>
+</div>
+
+<div id="ticker">AXON · VOZ EN TIEMPO REAL · AUTORREPARABLE · CLIC EN EL NÚCLEO = SILENCIAR</div>
 
 <script>
 /* ===== CONFIGURACIÓN =====
@@ -156,7 +183,7 @@ async function refresh(){
     const r=await fetch(CONFIG.url+"/api/status",{headers:{"X-Axon-Token":CONFIG.token},cache:"no-store"});
     if(r.status===401){setState("TOKEN INCORRECTO",false);return}
     const s=await r.json();
-    setState("ONLINE",true);activity=s.cpu/100;
+    if(document.body.classList.contains("offline"))setState("ONLINE",true);activity=s.cpu/100;
     gauge("gCpu",C1,s.cpu);gauge("gRam",C2,s.ram);
     bar("bCpu",s.cpu);bar("bRam",s.ram);bar("bDsk",s.disco??0);
     document.getElementById("prov").textContent=s.providers.join(" → ").toUpperCase();
@@ -172,5 +199,36 @@ async function refresh(){
   }catch(e){setState("OFFLINE",false);gauge("gCpu",C1,0);gauge("gRam",C2,0)}
 }
 refresh();setInterval(refresh,5000);
+
+/* ===== Conversación y voz en directo ===== */
+const ESTADOS={escuchando:["ESCUCHANDO","#39ff8f"],hablando:["HABLANDO","#3ad7ff"],pensando:["PENSANDO","#ffb84d"],
+  silenciado:["SILENCIADO","#4d6470"],conectando:["CONECTANDO","#ffb84d"],error:["VOZ SIN CONEXIÓN","#ff4d6a"],apagada:["ONLINE","#39ff8f"]};
+let ultimo=0,silenciado=false;
+async function voz(accion,texto){try{await fetch(CONFIG.url+"/api/voz",{method:"POST",
+  headers:{"X-Axon-Token":CONFIG.token,"Content-Type":"application/json"},body:JSON.stringify({accion,texto})})}catch(e){}}
+function pinta(e){const c=document.getElementById("conv");
+  const div=document.createElement("div");div.className={user:"u",axon:"a",tool:"t",sys:"t"}[e.tipo]||"t";
+  div.textContent=e.texto.trim();div.dataset.id=e.id;
+  const mismo=c.lastElementChild&&c.lastElementChild.className===div.className&&(e.tipo==="user"||e.tipo==="axon")&&c.lastElementChild.dataset.t&&(e.t-+c.lastElementChild.dataset.t<4);
+  if(mismo){c.lastElementChild.textContent=div.textContent;c.lastElementChild.dataset.t=e.t}else{div.dataset.t=e.t;c.appendChild(div)}
+  while(c.children.length>14)c.firstElementChild.remove()}
+async function poll(){
+  if(!CONFIG.token)return;
+  try{const r=await fetch(CONFIG.url+"/api/events?since="+ultimo,{headers:{"X-Axon-Token":CONFIG.token},cache:"no-store"});
+    if(!r.ok)return;const j=await r.json();
+    j.eventos.forEach(pinta);
+    ultimo=j.n;
+    const st=j.estado.voz;silenciado=j.estado.silenciado||st==="silenciado";
+    document.body.className=document.body.className.replace(/\bs-\S+/g,"").trim()+" s-"+st;
+    if(!document.body.classList.contains("offline")){const [t,col]=ESTADOS[st]||ESTADOS.apagada;setState(t,true);
+      document.getElementById("state").setAttribute("fill",col)}
+    document.getElementById("bMic").classList.toggle("mute",st==="silenciado");
+    document.getElementById("bMic").textContent=st==="silenciado"?"🔇":"🎤";
+  }catch(e){}}
+setInterval(poll,600);
+document.getElementById("bMic").onclick=()=>voz(silenciado?"activar":"silenciar");
+document.getElementById("core").onclick=()=>voz(silenciado?"activar":"silenciar");
+document.getElementById("bStop").onclick=()=>voz("cortar");
+document.getElementById("txt").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.value.trim()){voz("texto",e.target.value);e.target.value=""}});
 </script>
 </body></html>

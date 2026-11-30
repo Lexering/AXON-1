@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>AXON</title>
+<style>
+html,body{margin:0;height:100%;background:#030507;overflow:hidden;font-family:Consolas,monospace}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:none}
+#off{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ff4d6a;letter-spacing:8px}
+#off b{font-size:48px;letter-spacing:16px}#off span{color:#4d6470;font-size:12px;margin-top:14px;letter-spacing:4px}
+</style></head><body>
+<div id="off"><b>AXON</b><span id="msg">ESPERANDO A AXON…</span></div>
+<iframe id="f" allow="autoplay"></iframe>
+<script>
+// Cargador para Lively: el fondo de verdad lo sirve AXON (así se actualiza solo desde GitHub)
+const URL_AXON = "http://127.0.0.1:__PUERTO__", TOKEN = "__TOKEN__";
+const f = document.getElementById("f"), off = document.getElementById("off");
+let cargado = false;
+async function vigilar(){
+  try{
+    const r = await fetch(URL_AXON + "/api/status", {headers:{"X-Axon-Token":TOKEN}, cache:"no-store"});
+    if(r.status === 401){ document.getElementById("msg").textContent = "TOKEN INCORRECTO: vuelve a ejecutar CREAR_FONDO_LIVELY.bat"; return; }
+    if(!cargado){ f.src = URL_AXON + "/hud?token=" + encodeURIComponent(TOKEN) + "&t=" + Date.now(); cargado = true; }
+    f.style.display = "block"; off.style.display = "none";
+  }catch(e){
+    cargado = false; f.style.display = "none"; off.style.display = "flex";
+    document.getElementById("msg").textContent = "AXON APAGADO · REINTENTANDO…";
+  }
+}
+vigilar(); setInterval(vigilar, 5000);
+</script></body></html>

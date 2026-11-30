@@ -70,6 +70,12 @@ def speak(text):
 
 
 def _voz(text):
+    try:
+        from core import live
+        if live.decir_aviso(text):
+            return
+    except Exception:
+        pass
     if not config.ENABLE_VOICE:
         return
     try:
