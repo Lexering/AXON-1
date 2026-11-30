@@ -4,6 +4,7 @@
 - Las claves se cogen del .env de AXON (alberto/config/api_keys.json se crea solo)
 - Los avisos de Alberto (parte del día, seguridad, correo, agenda...) llegan por Telegram de AXON y por voz."""
 import importlib
+import re
 import inspect
 import json
 import sys
@@ -52,11 +53,14 @@ def speak(text):
         return
     if text.startswith("[SISTEMA"):
         def _aviso():
-            try:
-                from core import agent
-                msg = agent.chat(text + " (Responde en una o dos frases.)", "avisos")
-            except Exception:
-                msg = text.split("]", 1)[-1].strip()
+            msg = re.sub(r"^\[SISTEMA[^\]]*\]\s*(Aviso para el usuario:)?\s*", "", text)
+            msg = re.split(r"\s*(Díselo|Dile al usuario|No lo leas)", msg)[0].strip() or text
+            if config.get_bool("AXON_AVISOS_IA", False):   # gasta cerebro: desactivado por defecto
+                try:
+                    from core import agent
+                    msg = agent.chat(text + " (Responde en una o dos frases.)", "avisos")
+                except Exception:
+                    pass
             notify(msg)
             _voz(msg)
         threading.Thread(target=_aviso, daemon=True).start()
@@ -248,7 +252,7 @@ def enviar_archivo_telegram(ruta: str, texto: str = ""):
 
 # ---------- herramientas que ve AXON ----------
 def _resumen():
-    return "; ".join(f"{n} ({(d.get('description') or '').split('.')[0][:55]})" for n, d in sorted(DECLS.items()))
+    return ", ".join(sorted(DECLS))
 
 
 GUIA = ("Reglas: música (poner, pausar, siguiente, volumen) -> music_player (YouTube de fondo, nunca Spotify). "

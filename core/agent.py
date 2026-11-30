@@ -8,6 +8,7 @@ from core.log import log
 from core.personality import system_prompt
 
 MAX_STEPS = 8
+HISTORY = int(__import__("core.config", fromlist=["get"]).get("AXON_HISTORY", "12"))
 _TOOL_RE = re.compile(r"```tool\s*(\{.*?\})\s*```", re.S)
 _lock = threading.Lock()
 
@@ -37,7 +38,7 @@ def run_tool(name, args):
     repaired = False
     for attempt in range(2):
         try:
-            return str(t["fn"](**args))[:6000]
+            return str(t["fn"](**args))[:4000]
         except TypeError as e:
             if "argument" in str(e):
                 return f"ERROR de argumentos en {name}: {e}"
@@ -72,7 +73,7 @@ def chat(user_text: str, channel: str = "cli", on_step=None) -> str:
         return "Borrón y cuenta nueva. Como si nunca hubieras dicho nada (ojalá)."
     with _lock:
         memory.add(channel, "user", text)
-        msgs = memory.recent(channel, 20)
+        msgs = [{"role": m["role"], "content": m["content"][:3000]} for m in memory.recent(channel, HISTORY)]
         system = system_prompt(tools.describe())
         if channel == "voice":
             system += "\nEstás hablando por voz: máximo 2 frases, sin markdown."

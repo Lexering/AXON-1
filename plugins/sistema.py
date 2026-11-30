@@ -95,3 +95,9 @@ def hablar(texto: str):
     from core import tts
     tts.say(texto)
     return "Dicho."
+
+
+@tool("Estado de los cerebros (modelos de IA): cuáles están listos, en pausa por límite gratis o no existen.")
+def estado_cerebros():
+    from core import brain
+    return brain.estado()
