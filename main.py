@@ -4,10 +4,18 @@ import threading
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import core.nowindow  # noqa: E402,F401  (lo primero: nada de ventanas negras)
+
+# Importamos log aquí para que esté disponible para el bloque try-except de nowindow
+from core.log import log  # noqa: E402
+
+try:
+    import core.nowindow  # noqa: E402,F401  (lo primero: nada de ventanas negras)
+except ModuleNotFoundError:
+    log("Advertencia: El módulo 'core.nowindow' no se encontró. La ventana de la consola podría aparecer.")
+except Exception as e:
+    log(f"Error inesperado al importar 'core.nowindow': {e!r}")
 
 from core import config, tools                     # noqa: E402
-from core.log import log                           # noqa: E402
 from interfaces import cli, telegram_bot, voice, web  # noqa: E402
 from core import updater                           # noqa: E402
 
