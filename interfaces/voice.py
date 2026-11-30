@@ -4,6 +4,12 @@ import re
 from core import agent, config, tts
 from core.log import log
 
+# Cómo suele transcribir Google la palabra «AXON» (añade más en AXON_WAKE_WORDS del .env)
+_DEFAULT = "axon,axón,acción,action,jackson,yackson,akson,aksón,exon,exxon,áxon,a son,ax on"
+WAKE = sorted({w.strip().lower() for w in (config.get("AXON_WAKE_WORDS", _DEFAULT) + "," + config.WAKE_WORD).split(",")
+               if w.strip()}, key=len, reverse=True)
+WAKE_RE = re.compile(r"\b(" + "|".join(re.escape(w) for w in WAKE) + r")\b")
+
 
 def run():
     try:
@@ -28,9 +34,11 @@ def run():
             text = rec.recognize_google(audio, language=config.VOICE_LANG).lower()
         except Exception:
             continue
-        if config.WAKE_WORD not in text and "acción" not in text and "axón" not in text:
+        m = WAKE_RE.search(text)
+        if not m:
             continue
-        orden = re.split(rf"{config.WAKE_WORD}|axón|acción", text, maxsplit=1)[-1].strip(" ,.")
+        log(f"[voz] activado con «{text}»")
+        orden = text[m.end():].strip(" ,.")
         if not orden:
             tts.say("Dime.")
             try:
