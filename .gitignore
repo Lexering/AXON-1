@@ -5,3 +5,15 @@ logs/
 .axon_backups/
 __pycache__/
 backups_cifrados/
+
+# Datos privados de los módulos de Alberto (claves, memoria, voz): nunca a GitHub
+alberto/config/*
+!alberto/config/*.example.json
+alberto/memory/*.json
+alberto/*.json
+!alberto/declaraciones.json
+!alberto/despacho.json
+alberto/*.pkl
+alberto/logs/
+alberto/voices/
+alberto/models/

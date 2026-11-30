@@ -1,0 +1,1460 @@
+[
+ {
+  "name": "open_app",
+  "description": "Opens any application on the computer. Use this whenever the user asks to open, launch, or start any app, website, or program. Always call this tool — never just say you opened it.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "app_name": {
+     "type": "STRING",
+     "description": "Exact name of the application (e.g. 'WhatsApp', 'Chrome', 'Spotify')"
+    }
+   },
+   "required": [
+    "app_name"
+   ]
+  }
+ },
+ {
+  "name": "web_search",
+  "description": "Searches the web for any information.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "query": {
+     "type": "STRING",
+     "description": "Search query"
+    },
+    "mode": {
+     "type": "STRING",
+     "description": "search (default) or compare"
+    },
+    "items": {
+     "type": "ARRAY",
+     "items": {
+      "type": "STRING"
+     },
+     "description": "Items to compare"
+    },
+    "aspect": {
+     "type": "STRING",
+     "description": "price | specs | reviews"
+    }
+   },
+   "required": [
+    "query"
+   ]
+  }
+ },
+ {
+  "name": "weather_report",
+  "description": "Gives the weather report to user",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "city": {
+     "type": "STRING",
+     "description": "City name"
+    }
+   },
+   "required": [
+    "city"
+   ]
+  }
+ },
+ {
+  "name": "send_message",
+  "description": "Sends a text message via WhatsApp, Telegram, or other messaging platform.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "receiver": {
+     "type": "STRING",
+     "description": "Recipient contact name"
+    },
+    "message_text": {
+     "type": "STRING",
+     "description": "The message to send"
+    },
+    "platform": {
+     "type": "STRING",
+     "description": "Platform: WhatsApp, Telegram, etc."
+    }
+   },
+   "required": [
+    "receiver",
+    "message_text",
+    "platform"
+   ]
+  }
+ },
+ {
+  "name": "reminder",
+  "description": "Sets a timed reminder using Task Scheduler.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "date": {
+     "type": "STRING",
+     "description": "Date in YYYY-MM-DD format"
+    },
+    "time": {
+     "type": "STRING",
+     "description": "Time in HH:MM format (24h)"
+    },
+    "message": {
+     "type": "STRING",
+     "description": "Reminder message text"
+    }
+   },
+   "required": [
+    "date",
+    "time",
+    "message"
+   ]
+  }
+ },
+ {
+  "name": "youtube_video",
+  "description": "Controls YouTube. Use for: playing videos, summarizing a video's content, getting video info, or showing trending videos.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "play | summarize | get_info | trending (default: play)"
+    },
+    "query": {
+     "type": "STRING",
+     "description": "Search query for play action"
+    },
+    "save": {
+     "type": "BOOLEAN",
+     "description": "Save summary to Notepad (summarize only)"
+    },
+    "region": {
+     "type": "STRING",
+     "description": "Country code for trending e.g. TR, US"
+    },
+    "url": {
+     "type": "STRING",
+     "description": "Video URL for get_info action"
+    }
+   },
+   "required": []
+  }
+ },
+ {
+  "name": "screen_process",
+  "description": "Captures and analyzes the screen or webcam image. MUST be called when user asks what is on screen, what you see, analyze my screen, look at camera, etc. You have NO visual ability without this tool. After calling this tool, stay SILENT — the vision module speaks directly.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "angle": {
+     "type": "STRING",
+     "description": "'screen' to capture display, 'camera' for webcam. Default: 'screen'"
+    },
+    "text": {
+     "type": "STRING",
+     "description": "The question or instruction about the captured image"
+    }
+   },
+   "required": [
+    "text"
+   ]
+  }
+ },
+ {
+  "name": "computer_settings",
+  "description": "Controls the computer: volume, brightness, window management, keyboard shortcuts, typing text on screen, closing apps, fullscreen, dark mode, WiFi, restart, shutdown, scrolling, tab management, zoom, screenshots, lock screen, refresh/reload page. Use for ANY single computer control command. NEVER route to agent_task.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "The action to perform"
+    },
+    "description": {
+     "type": "STRING",
+     "description": "Natural language description of what to do"
+    },
+    "value": {
+     "type": "STRING",
+     "description": "Optional value: volume level, text to type, etc."
+    }
+   },
+   "required": []
+  }
+ },
+ {
+  "name": "browser_control",
+  "description": "Controls any web browser. Use for: opening websites, searching the web, clicking elements, filling forms, scrolling, screenshots, navigation, any web-based task. Always pass the 'browser' parameter when the user specifies a browser (e.g. 'open in Edge', 'use Firefox', 'open Chrome'). If the user does NOT name a browser, DEFAULT TO EDGE: pass browser='edge'. Multiple browsers can run simultaneously.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "go_to | search | click | type | scroll | fill_form | smart_click | smart_type | get_text | get_url | press | new_tab | close_tab | screenshot | back | forward | reload | switch | list_browsers | close | close_all"
+    },
+    "browser": {
+     "type": "STRING",
+     "description": "Target browser: chrome | edge | firefox | opera | operagx | brave | vivaldi | safari. Default is edge; omit only to keep using the already-open browser."
+    },
+    "url": {
+     "type": "STRING",
+     "description": "URL for go_to / new_tab action"
+    },
+    "query": {
+     "type": "STRING",
+     "description": "Search query for search action"
+    },
+    "engine": {
+     "type": "STRING",
+     "description": "Search engine: google | bing | duckduckgo | yandex (default: google)"
+    },
+    "selector": {
+     "type": "STRING",
+     "description": "CSS selector for click/type"
+    },
+    "text": {
+     "type": "STRING",
+     "description": "Text to click or type"
+    },
+    "description": {
+     "type": "STRING",
+     "description": "Element description for smart_click/smart_type"
+    },
+    "direction": {
+     "type": "STRING",
+     "description": "up | down for scroll"
+    },
+    "amount": {
+     "type": "INTEGER",
+     "description": "Scroll amount in pixels (default: 500)"
+    },
+    "key": {
+     "type": "STRING",
+     "description": "Key name for press action (e.g. Enter, Escape, F5)"
+    },
+    "path": {
+     "type": "STRING",
+     "description": "Save path for screenshot"
+    },
+    "incognito": {
+     "type": "BOOLEAN",
+     "description": "Open in private/incognito mode"
+    },
+    "clear_first": {
+     "type": "BOOLEAN",
+     "description": "Clear field before typing (default: true)"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "file_controller",
+  "description": "Manages files and folders: list, create, delete, move, copy, rename, read, write, find, disk usage.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "list | create_file | create_folder | delete | move | copy | rename | read | write | find | largest | disk_usage | organize_desktop | info"
+    },
+    "path": {
+     "type": "STRING",
+     "description": "File/folder path or shortcut: desktop, downloads, documents, home"
+    },
+    "destination": {
+     "type": "STRING",
+     "description": "Destination path for move/copy"
+    },
+    "new_name": {
+     "type": "STRING",
+     "description": "New name for rename"
+    },
+    "content": {
+     "type": "STRING",
+     "description": "Content for create_file/write"
+    },
+    "name": {
+     "type": "STRING",
+     "description": "File name to search for"
+    },
+    "extension": {
+     "type": "STRING",
+     "description": "File extension to search (e.g. .pdf)"
+    },
+    "count": {
+     "type": "INTEGER",
+     "description": "Number of results for largest"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "desktop_control",
+  "description": "Controls the desktop: wallpaper, organize, clean, list, stats.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "wallpaper | wallpaper_url | organize | clean | list | stats | task"
+    },
+    "path": {
+     "type": "STRING",
+     "description": "Image path for wallpaper"
+    },
+    "url": {
+     "type": "STRING",
+     "description": "Image URL for wallpaper_url"
+    },
+    "mode": {
+     "type": "STRING",
+     "description": "by_type or by_date for organize"
+    },
+    "task": {
+     "type": "STRING",
+     "description": "Natural language desktop task"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "code_helper",
+  "description": "Writes, edits, explains, runs, or builds code files.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "write | edit | explain | run | build | auto (default: auto)"
+    },
+    "description": {
+     "type": "STRING",
+     "description": "What the code should do or what change to make"
+    },
+    "language": {
+     "type": "STRING",
+     "description": "Programming language (default: python)"
+    },
+    "output_path": {
+     "type": "STRING",
+     "description": "Where to save the file"
+    },
+    "file_path": {
+     "type": "STRING",
+     "description": "Path to existing file for edit/explain/run/build"
+    },
+    "code": {
+     "type": "STRING",
+     "description": "Raw code string for explain"
+    },
+    "args": {
+     "type": "STRING",
+     "description": "CLI arguments for run/build"
+    },
+    "timeout": {
+     "type": "INTEGER",
+     "description": "Execution timeout in seconds (default: 30)"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "dev_agent",
+  "description": "Builds complete multi-file projects from scratch: plans, writes files, installs deps, opens VSCode, runs and fixes errors.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "description": {
+     "type": "STRING",
+     "description": "What the project should do"
+    },
+    "language": {
+     "type": "STRING",
+     "description": "Programming language (default: python)"
+    },
+    "project_name": {
+     "type": "STRING",
+     "description": "Optional project folder name"
+    },
+    "timeout": {
+     "type": "INTEGER",
+     "description": "Run timeout in seconds (default: 30)"
+    }
+   },
+   "required": [
+    "description"
+   ]
+  }
+ },
+ {
+  "name": "agent_task",
+  "description": "Executes complex multi-step tasks requiring multiple different tools. Examples: 'research X and save to file', 'find and organize files'. DO NOT use for single commands. NEVER use for Steam/Epic — use game_updater.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "goal": {
+     "type": "STRING",
+     "description": "Complete description of what to accomplish"
+    },
+    "priority": {
+     "type": "STRING",
+     "description": "low | normal | high (default: normal)"
+    }
+   },
+   "required": [
+    "goal"
+   ]
+  }
+ },
+ {
+  "name": "computer_control",
+  "description": "Direct computer control: type, click, hotkeys, scroll, move mouse, screenshots, find elements on screen.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "type | smart_type | click | double_click | right_click | hotkey | press | scroll | move | copy | paste | screenshot | wait | clear_field | focus_window | screen_find | screen_click | random_data | user_data"
+    },
+    "text": {
+     "type": "STRING",
+     "description": "Text to type or paste"
+    },
+    "x": {
+     "type": "INTEGER",
+     "description": "X coordinate"
+    },
+    "y": {
+     "type": "INTEGER",
+     "description": "Y coordinate"
+    },
+    "keys": {
+     "type": "STRING",
+     "description": "Key combination e.g. 'ctrl+c'"
+    },
+    "key": {
+     "type": "STRING",
+     "description": "Single key e.g. 'enter'"
+    },
+    "direction": {
+     "type": "STRING",
+     "description": "up | down | left | right"
+    },
+    "amount": {
+     "type": "INTEGER",
+     "description": "Scroll amount (default: 3)"
+    },
+    "seconds": {
+     "type": "NUMBER",
+     "description": "Seconds to wait"
+    },
+    "title": {
+     "type": "STRING",
+     "description": "Window title for focus_window"
+    },
+    "description": {
+     "type": "STRING",
+     "description": "Element description for screen_find/screen_click"
+    },
+    "type": {
+     "type": "STRING",
+     "description": "Data type for random_data"
+    },
+    "field": {
+     "type": "STRING",
+     "description": "Field for user_data: name|email|city"
+    },
+    "clear_first": {
+     "type": "BOOLEAN",
+     "description": "Clear field before typing (default: true)"
+    },
+    "path": {
+     "type": "STRING",
+     "description": "Save path for screenshot"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "game_updater",
+  "description": "THE ONLY tool for ANY Steam or Epic Games request. Use for: installing, downloading, updating games, listing installed games, checking download status, scheduling updates. ALWAYS call directly for any Steam/Epic/game request. NEVER use agent_task, browser_control, or web_search for Steam/Epic.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "update | install | list | download_status | schedule | cancel_schedule | schedule_status (default: update)"
+    },
+    "platform": {
+     "type": "STRING",
+     "description": "steam | epic | both (default: both)"
+    },
+    "game_name": {
+     "type": "STRING",
+     "description": "Game name (partial match supported)"
+    },
+    "app_id": {
+     "type": "STRING",
+     "description": "Steam AppID for install (optional)"
+    },
+    "hour": {
+     "type": "INTEGER",
+     "description": "Hour for scheduled update 0-23 (default: 3)"
+    },
+    "minute": {
+     "type": "INTEGER",
+     "description": "Minute for scheduled update 0-59 (default: 0)"
+    },
+    "shutdown_when_done": {
+     "type": "BOOLEAN",
+     "description": "Shut down PC when download finishes"
+    }
+   },
+   "required": []
+  }
+ },
+ {
+  "name": "flight_finder",
+  "description": "Searches Google Flights and speaks the best options.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "origin": {
+     "type": "STRING",
+     "description": "Departure city or airport code"
+    },
+    "destination": {
+     "type": "STRING",
+     "description": "Arrival city or airport code"
+    },
+    "date": {
+     "type": "STRING",
+     "description": "Departure date (any format)"
+    },
+    "return_date": {
+     "type": "STRING",
+     "description": "Return date for round trips"
+    },
+    "passengers": {
+     "type": "INTEGER",
+     "description": "Number of passengers (default: 1)"
+    },
+    "cabin": {
+     "type": "STRING",
+     "description": "economy | premium | business | first"
+    },
+    "save": {
+     "type": "BOOLEAN",
+     "description": "Save results to Notepad"
+    }
+   },
+   "required": [
+    "origin",
+    "destination",
+    "date"
+   ]
+  }
+ },
+ {
+  "name": "shutdown_jarvis",
+  "description": "Puts the assistant to rest or closes it. mode=standby (DEFAULT): stop listening until the user says 'Alberto' again — use it when the user says goodbye, 'descansa', 'apágate', 'eso es todo', 'déjame tranquilo', 'silencio'. mode=quit: close the program completely — ONLY when the user explicitly asks to CLOSE THE PROGRAM ('cierra Alberto del todo', 'sal del programa') AND then confirms when you ask. Never use quit for a simple goodbye, thanks or 'buenas noches'.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "mode": {
+     "type": "STRING",
+     "description": "standby (default) | quit"
+    },
+    "confirm": {
+     "type": "BOOLEAN",
+     "description": "For quit: true only after the user confirmed"
+    }
+   }
+  }
+ },
+ {
+  "name": "file_processor",
+  "description": "Processes any file that the user has uploaded or dropped onto the interface. Use this when the user refers to an uploaded file and wants an action on it. Supports: images (describe/ocr/resize/compress/convert), PDFs (summarize/extract_text/to_word), Word docs & text files (summarize/fix/reformat/translate), CSV/Excel (analyze/stats/filter/sort/convert), JSON/XML (validate/format/analyze), code files (explain/review/fix/optimize/run/document/test), audio (transcribe/trim/convert/info), video (trim/extract_audio/extract_frame/compress/transcribe/info), archives (list/extract), presentations (summarize/extract_text). ALWAYS call this tool when a file has been uploaded and the user gives a command about it. If the user's command is ambiguous, pick the most logical action for that file type.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "file_path": {
+     "type": "STRING",
+     "description": "Full path to the uploaded file. Leave empty to use the currently uploaded file."
+    },
+    "action": {
+     "type": "STRING",
+     "description": "image: describe|ocr|resize|compress|convert|info / pdf: summarize|extract_text|to_word|info / docx/txt: summarize|fix|reformat|translate_hint|word_count|to_bullet / csv/excel: analyze|stats|filter|sort|convert|info / json: validate|format|analyze|to_csv / code: explain|review|fix|optimize|run|document|test / audio: transcribe|trim|convert|info / video: trim|extract_audio|extract_frame|compress|transcribe|info|convert / archive: list|extract / pptx: summarize|extract_text|analyze"
+    },
+    "instruction": {
+     "type": "STRING",
+     "description": "Free-form instruction if action doesn't cover it."
+    },
+    "format": {
+     "type": "STRING",
+     "description": "Target format for conversion."
+    },
+    "width": {
+     "type": "INTEGER",
+     "description": "Target width for image resize"
+    },
+    "height": {
+     "type": "INTEGER",
+     "description": "Target height for image resize"
+    },
+    "scale": {
+     "type": "NUMBER",
+     "description": "Scale factor for image resize"
+    },
+    "quality": {
+     "type": "INTEGER",
+     "description": "Quality 1-100 for image/video compress"
+    },
+    "start": {
+     "type": "STRING",
+     "description": "Start time for trim"
+    },
+    "end": {
+     "type": "STRING",
+     "description": "End time for trim"
+    },
+    "timestamp": {
+     "type": "STRING",
+     "description": "Timestamp for video frame extraction"
+    },
+    "column": {
+     "type": "STRING",
+     "description": "Column name for CSV filter/sort"
+    },
+    "value": {
+     "type": "STRING",
+     "description": "Filter value for CSV filter"
+    },
+    "condition": {
+     "type": "STRING",
+     "description": "Filter condition: equals|contains|gt|lt"
+    },
+    "ascending": {
+     "type": "BOOLEAN",
+     "description": "Sort order for CSV sort (default: true)"
+    },
+    "save": {
+     "type": "BOOLEAN",
+     "description": "Save result to file (default: true)"
+    },
+    "destination": {
+     "type": "STRING",
+     "description": "Output folder for archive extract"
+    }
+   },
+   "required": []
+  }
+ },
+ {
+  "name": "emotion_detector",
+  "description": "Activates or deactivates real-time voice emotion detection. Detects if the user is happy, sad, angry, calm or neutral and responds accordingly.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "start | stop | status"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "gesture_controller",
+  "description": "Iron Man style hand gesture control via webcam, with two modes. MEDIA mode: open palm=play/pause, thumb up/down=volume, victory=next track, index up=previous track, fist=mute, palm swipe=next/previous track. MOUSE mode: index finger moves the cursor, pinch=click, two pinches=double click, long pinch=drag, two fingers up/down=scroll, thumb up=switch window, swipe=back/forward. Holding the 'I love you' sign (🤟) for 1 second switches modes. Use action=start to turn it on (optionally with mode), stop to turn it off, mode to switch mode, preview to show/hide the camera window with the hand overlay, status or guide to explain the gestures.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "start | stop | mode | preview | status | guide"
+    },
+    "mode": {
+     "type": "STRING",
+     "description": "media | mouse"
+    },
+    "preview": {
+     "type": "BOOLEAN",
+     "description": "Show (true) or hide (false) the camera window"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "music_player",
+  "description": "Plays music from YouTube in the background (no browser window). Use for ANY music request: play a song, artist, genre or playlist URL, pause, resume, next/previous track, volume, what's playing, add a song to the queue, shuffle, repeat. Playing a song automatically queues similar songs (radio). Never use Spotify or the browser for music.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "play | pause | resume | toggle | next | previous | stop | volume | current | add | shuffle | repeat"
+    },
+    "query": {
+     "type": "STRING",
+     "description": "Song, artist, genre or YouTube URL (for play / add)"
+    },
+    "volume": {
+     "type": "INTEGER",
+     "description": "Music volume 0-100 (for volume)"
+    },
+    "direction": {
+     "type": "STRING",
+     "description": "up | down (for volume without a number)"
+    },
+    "radio": {
+     "type": "BOOLEAN",
+     "description": "Queue similar songs after this one (default true)"
+    },
+    "state": {
+     "type": "BOOLEAN",
+     "description": "true/false for repeat"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "whatsapp_scheduler",
+  "description": "Schedules and sends WhatsApp messages at a specific time. Phone number must include country code e.g. +34612345678",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "phone": {
+     "type": "STRING",
+     "description": "Phone number with country code"
+    },
+    "message": {
+     "type": "STRING",
+     "description": "Message to send"
+    },
+    "hour": {
+     "type": "INTEGER",
+     "description": "Hour to send (24h format)"
+    },
+    "minute": {
+     "type": "INTEGER",
+     "description": "Minute to send"
+    }
+   },
+   "required": [
+    "phone",
+    "message"
+   ]
+  }
+ },
+ {
+  "name": "email_controller",
+  "description": "Sends and reads emails. Supports Gmail, Outlook, Hotmail, Yahoo automatically.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "send | read"
+    },
+    "to": {
+     "type": "STRING",
+     "description": "Recipient email address (for send)"
+    },
+    "subject": {
+     "type": "STRING",
+     "description": "Email subject (for send)"
+    },
+    "body": {
+     "type": "STRING",
+     "description": "Email body text (for send)"
+    },
+    "count": {
+     "type": "INTEGER",
+     "description": "Number of emails to read (default: 5)"
+    },
+    "folder": {
+     "type": "STRING",
+     "description": "Folder to read: INBOX, SENT, etc."
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "specialist_agent",
+  "description": "Routes tasks to specialized agents: ATLAS (research/investigation), NEXUS (programming/code), ARIA (organization/reminders/tasks), PULSE (entertainment/music/youtube), GUARDIAN (security/system monitoring).",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "agent": {
+     "type": "STRING",
+     "description": "investigador | programador | organizador | entretenimiento | seguridad"
+    },
+    "query": {
+     "type": "STRING",
+     "description": "The task or question for the specialist agent"
+    }
+   },
+   "required": [
+    "agent",
+    "query"
+   ]
+  }
+ },
+ {
+  "name": "create_document",
+  "description": "Writes a complete document (report, letter, essay, plan, contract draft, notes, CV, etc.) and saves it as Word (.docx) or PDF in Documents\\Alberto, then opens it. Use whenever the user asks you to write, draft, create or make a document, letter or report.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "request": {
+     "type": "STRING",
+     "description": "Full description of what the document must contain, with every detail the user gave (in Spanish)"
+    },
+    "format": {
+     "type": "STRING",
+     "description": "docx (default) | pdf"
+    },
+    "kind": {
+     "type": "STRING",
+     "description": "Optional type: carta, informe, ensayo, plan, contrato, apuntes, CV..."
+    },
+    "length": {
+     "type": "STRING",
+     "description": "corto | medio (default) | largo"
+    },
+    "title": {
+     "type": "STRING",
+     "description": "Optional exact title"
+    }
+   },
+   "required": [
+    "request"
+   ]
+  }
+ },
+ {
+  "name": "summarize_document",
+  "description": "Summarizes a document file on this computer (PDF, Word, TXT, Markdown, PowerPoint). The file can be given as a full path, by words of its name (searched in Downloads, Desktop and Documents), or as 'el último' for the most recent one. Optionally saves the summary as a PDF/Word document. Speak the result in 2-4 sentences.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "file": {
+     "type": "STRING",
+     "description": "Path, words of the file name, or 'último' for the latest document"
+    },
+    "detail": {
+     "type": "STRING",
+     "description": "breve | medio (default) | detallado"
+    },
+    "focus": {
+     "type": "STRING",
+     "description": "Optional aspect to focus on"
+    },
+    "save": {
+     "type": "BOOLEAN",
+     "description": "Also save the summary as a document and open it"
+    },
+    "format": {
+     "type": "STRING",
+     "description": "pdf (default) | docx, when save is true"
+    }
+   },
+   "required": []
+  }
+ },
+ {
+  "name": "dictation",
+  "description": "Voice dictation to PDF. action=start begins dictation: from then on everything the user says is transcribed into a PDF (not sent to you) until they say 'fin del dictado'. Use when the user asks to dictate, take dictation, or write down what they say. action=stop ends it, action=status reports progress.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "start | stop | status"
+    },
+    "title": {
+     "type": "STRING",
+     "description": "Optional document title"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "use_document",
+  "description": "Loads a file from this computer as the CURRENT document so you can work on it (answer questions, fix, translate, summarize, analyze...). Find it by full path, by words of its name (searched in Downloads, Desktop and Documents) or 'último' for the most recent. Use when the user says 'coge / abre / trabaja con / usa el documento X'. After loading, use file_processor (it automatically uses the current document) or summarize_document.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "file": {
+     "type": "STRING",
+     "description": "Path, words of the file name, or 'último'"
+    }
+   },
+   "required": [
+    "file"
+   ]
+  }
+ },
+ {
+  "name": "protocol",
+  "description": "Protocols = the user's routines, like JARVIS's 'House Party Protocol'. action=run executes one (e.g. 'protocolo estudio', 'buenas noches', 'modo gaming', 'protocolo trading'). action=create makes a new one from a description; list, delete, cancel_shutdown (cancels a scheduled shutdown).",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "run | create | list | delete | cancel_shutdown"
+    },
+    "name": {
+     "type": "STRING",
+     "description": "Protocol name"
+    },
+    "description": {
+     "type": "STRING",
+     "description": "For create: what the routine must do, step by step, in the user's words"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "briefing",
+  "description": "Daily briefing: date, time, weather, PC status, price alerts and trading bot. Use for 'dame el parte', '¿cómo está todo?', 'buenos días'.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {}
+  }
+ },
+ {
+  "name": "price_alert",
+  "description": "Crypto price alerts and prices (Binance). add: alert when a coin goes above/below a price or moves a percentage; list; remove; price: current price.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "add | list | remove | price"
+    },
+    "symbol": {
+     "type": "STRING",
+     "description": "Coin: BTC, ETH, SOL... or pair like BTCUSDT"
+    },
+    "condition": {
+     "type": "STRING",
+     "description": "above | below | move"
+    },
+    "value": {
+     "type": "NUMBER",
+     "description": "Price for above/below"
+    },
+    "percent": {
+     "type": "NUMBER",
+     "description": "Percentage for move"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "security",
+  "description": "PC security. presence_on/off: lock the PC when the webcam sees the user has left. guard_on/off: surveillance mode (if someone touches the PC, take photos, send them to Telegram, lock and PHONE the user with all the details). test_call: call the user now to test the alert call. lock: lock now. network: scan the wifi for new devices. trust_network: mark current devices as known. status.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "presence_on | presence_off | guard_on | guard_off | test_call | lock | network | trust_network | status"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "research",
+  "description": "Researches a topic on the internet and writes a report with sources (PDF or Word), then opens it. Use for 'investiga…', 'hazme un informe sobre…'.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "topic": {
+     "type": "STRING",
+     "description": "What to research, with every detail the user gave"
+    },
+    "depth": {
+     "type": "STRING",
+     "description": "breve | medio (default) | profundo"
+    },
+    "focus": {
+     "type": "STRING",
+     "description": "Optional angle"
+    },
+    "format": {
+     "type": "STRING",
+     "description": "pdf (default) | docx"
+    }
+   },
+   "required": [
+    "topic"
+   ]
+  }
+ },
+ {
+  "name": "image",
+  "description": "Creates or edits images with AI and saves them in Pictures\\Alberto. action=create: new image from prompt. action=edit: change an existing image (source = 'ultima' for the last one created, a file name, 'pantalla' for a screenshot, 'webcam' for a photo of the user). action=send: send the last image to Telegram. action=open: open the last image. Write the prompt in detail (subject, style, lighting, composition), in the user's words enriched. Use for 'hazme una imagen', 'dibuja', 'crea un logo', 'edita la foto', 'cámbiale el fondo'.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "create (default) | edit | send | open"
+    },
+    "prompt": {
+     "type": "STRING",
+     "description": "Detailed description of the image or of the change"
+    },
+    "source": {
+     "type": "STRING",
+     "description": "For edit: ultima | file name | pantalla | webcam"
+    },
+    "aspect_ratio": {
+     "type": "STRING",
+     "description": "1:1 | 16:9 | 9:16 | 4:3 | 3:4 | 4:5 | 21:9 (or words: horizontal, vertical, fondo de pantalla)"
+    },
+    "telegram": {
+     "type": "BOOLEAN",
+     "description": "Also send it to the user's Telegram"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "it_support",
+  "description": "IT technician for the user's OWN computer (read-only diagnostics). action=status: quick health check. errors: read Windows event-log errors of the last hours and explain them. explain: explain an error/message the user read (text=...). report: full diagnostic PDF (hardware, services, startup, updates, recent errors) and open it. processes: what uses CPU/RAM. network: internet check. disk: disk SMART health. Use for 'por qué va lento', 'revisa los errores', 'diagnóstico', 'qué significa este error'.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "status | errors | explain | report | processes | network | disk"
+    },
+    "text": {
+     "type": "STRING",
+     "description": "For explain: the error or message to explain"
+    },
+    "hours": {
+     "type": "INTEGER",
+     "description": "For errors: how many hours back (default 24)"
+    },
+    "format": {
+     "type": "STRING",
+     "description": "For report: pdf (default) | docx"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "presentation",
+  "description": "Creates a PowerPoint presentation (.pptx, editable, opens in PowerPoint and imports into Canva) from a topic, with AI-written slides and speaker notes. args: topic, slides? (default 8), audience?, telegram?. Use for 'hazme una presentación sobre X', 'una presentación de 10 diapositivas de Y para clientes', 'prepárame unas slides de Z'.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "topic": {
+     "type": "STRING",
+     "description": "What the presentation is about, with detail"
+    },
+    "slides": {
+     "type": "INTEGER",
+     "description": "Number of slides (default 8)"
+    },
+    "audience": {
+     "type": "STRING",
+     "description": "Who it is for (clients, class, investors...)"
+    },
+    "telegram": {
+     "type": "BOOLEAN",
+     "description": "Also send it to the user's Telegram"
+    }
+   },
+   "required": [
+    "topic"
+   ]
+  }
+ },
+ {
+  "name": "agenda",
+  "description": "Calendar and reminders (local). action=add: add an event from natural language (text='dentista mañana a las 10 en la clínica'). today: what's on today. week: this week. next: next event. list: upcoming. delete: remove by words (text='dentista'). Use for 'recuérdame…', 'tengo reunión el viernes', 'qué tengo hoy', 'cuál es mi próxima cita', 'borra la cita de…'. Alberto reminds before each event.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "add | today | week | next | list | delete"
+    },
+    "text": {
+     "type": "STRING",
+     "description": "For add: the event with date/time/place in the user's words. For delete: words of the title."
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "autopilot",
+  "description": "Autonomous agent. Give it a GOAL and it breaks it into steps, does the SAFE ones itself (research, analyze data, write documents, reports, check the PC/store), and leaves anything irreversible as 'needs your permission', then delivers a report. Use for 'organiza X y hazme un informe', 'investiga y compara X y guárdalo', 'prepárame todo sobre Y'. NOT for a single simple task.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "goal": {
+     "type": "STRING",
+     "description": "The goal in the user's words, with all detail"
+    }
+   },
+   "required": [
+    "goal"
+   ]
+  }
+ },
+ {
+  "name": "vision",
+  "description": "Alberto's eyes — looks through the webcam or at the screen with AI vision. action=look: take a webcam photo now and describe/answer about what the user is pointing at (question=...). read: transcribe the text the webcam sees (OCR). screen: analyze what is on the user's screen (question=...). Use for 'qué estoy viendo', 'qué pieza es esta', 'lee lo que pone aquí', 'mira la pantalla', 'qué significa este error en pantalla'.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "look (webcam) | read (OCR) | screen"
+    },
+    "question": {
+     "type": "STRING",
+     "description": "What the user is asking about the image"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "shopify",
+  "description": "Reads the user's Shopify store (read-only). action=summary: spoken sales status today vs yesterday. report: full daily report (sales, orders, AOV, new customers, top products, low stock, unfulfilled orders) with news and what to improve — makes a PDF and sends it to Telegram. low_stock: products running low. Use for 'cómo va la tienda', 'parte de la tienda', 'hazme el informe de la tienda', 'qué productos se están agotando'.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "summary | report | low_stock"
+    },
+    "telegram": {
+     "type": "BOOLEAN",
+     "description": "For report: also send to Telegram (default true)"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "gmail",
+  "description": "Reads the user's STORE Gmail inbox (read-only). action=unread: new unread emails summarized. count: how many unread. digest: AI summary grouping orders/customers/suppliers and what needs action. search (query=...): find emails. telegram: send the email summary to the user's Telegram. Use for 'tengo correos nuevos', 'resume mi bandeja', 'me ha escrito el proveedor', 'mándame los correos'.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "unread | count | digest | search | telegram"
+    },
+    "query": {
+     "type": "STRING",
+     "description": "For search: words to look for"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "send_file",
+  "description": "Sends a file (PDF, Word, Excel, image…) to the user's Telegram. Use when the user asks you to send, pass or forward them a document, report or file — especially from a Telegram message like 'mándame el informe de ventas', 'pásame el PDF del diagnóstico'. Finds the file by name among the user's documents.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "name": {
+     "type": "STRING",
+     "description": "Words from the file name, or 'el último' for the most recent"
+    }
+   },
+   "required": [
+    "name"
+   ]
+  }
+ },
+ {
+  "name": "meeting",
+  "description": "Meeting / recording mode. action=start begins recording the microphone; action=stop ends it, transcribes and returns a summary with key points, decisions and action items (saved to Desktop and sent to Telegram). Use when the user says 'start the meeting', 'empieza la reunion', 'graba la reunion', 'termina la reunion'.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "start | stop | status"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "desktop_note",
+  "description": "Opens a floating translucent sticky-note widget on the desktop where the user can type and it saves itself. Use when the user asks for a notepad, sticky note, a place to write, 'bloc de notas', 'dame un bloc de notas', 'abre notas', 'quiero escribir algo'. action=open.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "open"
+    }
+   },
+   "required": []
+  }
+ },
+ {
+  "name": "widget",
+  "description": "Opens a floating translucent desktop widget (HUD style). kind options: todo (to-do list), clock (clock + timer), calc (calculator), postit (sticky note), camera (webcam preview), sysmon (CPU/RAM/network monitor), music (now playing). Use when the user asks for any of these, e.g. 'dame una lista de tareas', 'abre un temporizador', 'abre la calculadora', 'pon un post-it', 'ensename la camara', 'monitor del sistema', 'que esta sonando'.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "kind": {
+     "type": "STRING",
+     "description": "todo | clock | calc | postit | camera | sysmon | music"
+    }
+   },
+   "required": [
+    "kind"
+   ]
+  }
+ },
+ {
+  "name": "cyber_shield",
+  "description": "Live defensive security of the user's OWN PC. action=status: current sentinel status (antivirus, firewall, failed logins, USB). scan_file: check a file for malware via hash+VirusTotal without running it (value=name/path, or current file). check_url: is a link dangerous without opening it (value=url). check_password: has a password leaked (value=password, k-anonymous). check_email: has an email been in breaches (value=email). panic: PANIC MODE — mute mic, arm surveillance, lock PC (confirm first). unpanic: undo it. log_today / log_recent: what Alberto has done (action log). vault_set/vault_list: encrypted key store (name, value).",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "status | scan_file | check_url | check_password | check_email | panic | unpanic | log_today | log_recent | vault_set | vault_list | triage | scan_folder | connections | mitre | report"
+    },
+    "value": {
+     "type": "STRING",
+     "description": "The file/url/password/email, or for vault_set the secret value"
+    },
+    "name": {
+     "type": "STRING",
+     "description": "For vault_set: the key name"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "security_audit",
+  "description": "Personal security auditor for the user's OWN Windows PC (read-only, changes nothing). action=summary: quick spoken security score. panel: security dashboard (surveillance, known wifi devices, failed logons, score). audit: full hardening audit (firewall, antivirus, updates, BitLocker, UAC, auto-login, RDP, SMBv1, guest account, local admins, screen lock, password policy) as a PDF with a 0-100 score and fixes. Use for 'auditoría de seguridad', 'cómo está mi seguridad', 'panel de seguridad'. This is NOT a network scanner or attack tool.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "summary | panel | audit"
+    },
+    "format": {
+     "type": "STRING",
+     "description": "For audit: pdf (default) | docx"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "projects",
+  "description": "Project control center: tracks the user's code/web/app projects (git status, pending TODOs, website uptime, last build/test result). action=add (path=folder, optional url): start tracking a project. overview: status of all. detail (name=...): deep status of one. web (name or url): is the site online. report: PDF status report. remove / set_url. Use for 'cómo van mis proyectos', 'qué falta en X', 'está online mi web', 'añade el proyecto de C:\\...'.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "overview | detail | add | web | report | remove | set_url"
+    },
+    "name": {
+     "type": "STRING",
+     "description": "Project name (for detail/web/remove/set_url)"
+    },
+    "path": {
+     "type": "STRING",
+     "description": "Full folder path (for add)"
+    },
+    "url": {
+     "type": "STRING",
+     "description": "Website URL to monitor (for add/set_url)"
+    },
+    "format": {
+     "type": "STRING",
+     "description": "For report: pdf (default) | docx"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "analyze_data",
+  "description": "Analyzes a CSV or Excel file (by name, path or the current document): statistics, trends and charts in a PDF report. Use for 'analiza mis ventas', 'haz gráficas de este Excel'.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "file": {
+     "type": "STRING",
+     "description": "File name words or path (empty = current document)"
+    },
+    "question": {
+     "type": "STRING",
+     "description": "What the user wants to know"
+    },
+    "format": {
+     "type": "STRING",
+     "description": "pdf (default) | docx"
+    }
+   },
+   "required": []
+  }
+ },
+ {
+  "name": "voice_id",
+  "description": "Voice recognition of who is speaking. action=enroll learns a person's voice (they must speak about 10 seconds); list = known voices; delete = forget a voice; who = who is speaking now. Use when the user says 'aprende mi voz', 'registra la voz de X', '¿quién soy?', '¿qué voces conoces?'.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "enroll | list | delete | who"
+    },
+    "name": {
+     "type": "STRING",
+     "description": "Person's name (for enroll / delete)"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "alberto_window",
+  "description": "Shows or hides Alberto's own control window. The assistant normally lives on the desktop wallpaper and the tray icon. Use when the user asks to show/open/hide/close YOUR window or panel.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "show | hide | toggle"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "update_alberto",
+  "description": "Updates Alberto itself from GitHub. Use for 'actualízate', 'busca actualizaciones', 'qué versión tienes', 'update yourself', 'desactiva las actualizaciones automáticas'. action=update (install newest and restart) | check | auto_on | auto_off.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "update | check | auto_on | auto_off"
+    }
+   },
+   "required": []
+  }
+ },
+ {
+  "name": "save_memory",
+  "description": "Save an important personal fact about the user to long-term memory. Call this silently whenever the user reveals something worth remembering. Do NOT announce that you are saving — just call it silently. Values must be in English regardless of the conversation language.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "category": {
+     "type": "STRING",
+     "description": "identity | preferences | projects | relationships | wishes | notes"
+    },
+    "key": {
+     "type": "STRING",
+     "description": "Short snake_case key"
+    },
+    "value": {
+     "type": "STRING",
+     "description": "Concise value in English"
+    }
+   },
+   "required": [
+    "category",
+    "key",
+    "value"
+   ]
+  }
+ }
+]

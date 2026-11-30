@@ -1,0 +1,398 @@
+{
+ "open_app": {
+  "module": "actions.open_app",
+  "attr": "open_app",
+  "kw": [
+   "parameters",
+   "response",
+   "player"
+  ]
+ },
+ "weather_report": {
+  "module": "actions.weather_report",
+  "attr": "weather_action",
+  "kw": [
+   "parameters",
+   "player"
+  ]
+ },
+ "browser_control": {
+  "module": "actions.browser_control",
+  "attr": "browser_control",
+  "kw": [
+   "parameters",
+   "player"
+  ]
+ },
+ "file_controller": {
+  "module": "actions.file_controller",
+  "attr": "file_controller",
+  "kw": [
+   "parameters",
+   "player"
+  ]
+ },
+ "send_message": {
+  "module": "actions.send_message",
+  "attr": "send_message",
+  "kw": [
+   "parameters",
+   "response",
+   "player",
+   "session_memory"
+  ]
+ },
+ "reminder": {
+  "module": "actions.reminder",
+  "attr": "reminder",
+  "kw": [
+   "parameters",
+   "response",
+   "player"
+  ]
+ },
+ "youtube_video": {
+  "module": "actions.youtube_video",
+  "attr": "youtube_video",
+  "kw": [
+   "parameters",
+   "response",
+   "player"
+  ]
+ },
+ "computer_settings": {
+  "module": "actions.computer_settings",
+  "attr": "computer_settings",
+  "kw": [
+   "parameters",
+   "response",
+   "player"
+  ]
+ },
+ "desktop_control": {
+  "module": "actions.desktop",
+  "attr": "desktop_control",
+  "kw": [
+   "parameters",
+   "player"
+  ]
+ },
+ "code_helper": {
+  "module": "actions.code_helper",
+  "attr": "code_helper",
+  "kw": [
+   "parameters",
+   "player",
+   "speak"
+  ]
+ },
+ "dev_agent": {
+  "module": "actions.dev_agent",
+  "attr": "dev_agent",
+  "kw": [
+   "parameters",
+   "player",
+   "speak"
+  ]
+ },
+ "web_search": {
+  "module": "actions.web_search",
+  "attr": "web_search",
+  "kw": [
+   "parameters",
+   "player"
+  ]
+ },
+ "file_processor": {
+  "module": "actions.file_processor",
+  "attr": "file_processor",
+  "kw": [
+   "parameters",
+   "player",
+   "speak"
+  ]
+ },
+ "computer_control": {
+  "module": "actions.computer_control",
+  "attr": "computer_control",
+  "kw": [
+   "parameters",
+   "player"
+  ]
+ },
+ "game_updater": {
+  "module": "actions.game_updater",
+  "attr": "game_updater",
+  "kw": [
+   "parameters",
+   "player",
+   "speak"
+  ]
+ },
+ "emotion_detector": {
+  "module": "actions.emotion_detector",
+  "attr": "emotion_detector",
+  "kw": [
+   "parameters",
+   "player",
+   "speak"
+  ]
+ },
+ "gesture_controller": {
+  "module": "actions.gesture_controller",
+  "attr": "gesture_controller",
+  "kw": [
+   "parameters",
+   "player",
+   "speak"
+  ]
+ },
+ "whatsapp_scheduler": {
+  "module": "actions.whatsapp_scheduler",
+  "attr": "whatsapp_scheduler",
+  "kw": [
+   "parameters",
+   "player"
+  ]
+ },
+ "email_controller": {
+  "module": "actions.email_controller",
+  "attr": "email_controller",
+  "kw": [
+   "parameters",
+   "player",
+   "speak"
+  ]
+ },
+ "boards": {
+  "module": "actions.boards",
+  "attr": "boards_tool",
+  "kw": [
+   "parameters",
+   "player",
+   "speak"
+  ]
+ },
+ "world_monitor": {
+  "module": "actions.world_monitor",
+  "attr": "world_tool",
+  "kw": [
+   "parameters",
+   "player",
+   "speak"
+  ]
+ },
+ "office_pdf": {
+  "module": "actions.libreoffice",
+  "attr": "office_tool",
+  "kw": [
+   "parameters",
+   "player",
+   "speak",
+   "current_file"
+  ]
+ },
+ "trading_bot": {
+  "module": "actions.trading_bot",
+  "attr": "trading_action",
+  "kw": [
+   "parameters",
+   "player",
+   "speak"
+  ]
+ },
+ "create_document": {
+  "module": "actions.documents",
+  "attr": "create_document_tool",
+  "kw": [
+   "parameters",
+   "player",
+   "speak"
+  ]
+ },
+ "summarize_document": {
+  "module": "actions.documents",
+  "attr": "summarize_document_tool",
+  "kw": [
+   "parameters",
+   "player",
+   "speak"
+  ]
+ },
+ "dictation": {
+  "module": "actions.voice_dictation",
+  "attr": "dictation_tool",
+  "kw": [
+   "parameters",
+   "player",
+   "speak"
+  ]
+ },
+ "use_document": {
+  "module": "actions.documents",
+  "attr": "find_document",
+  "kw": []
+ },
+ "briefing": {
+  "module": "actions.watchdog",
+  "attr": "briefing_tool",
+  "kw": [
+   "parameters"
+  ]
+ },
+ "price_alert": {
+  "module": "actions.watchdog",
+  "attr": "price_alert_tool",
+  "kw": [
+   "parameters"
+  ]
+ },
+ "security": {
+  "module": "actions.security",
+  "attr": "security_tool",
+  "kw": [
+   "parameters"
+  ]
+ },
+ "research": {
+  "module": "actions.research",
+  "attr": "research_tool",
+  "kw": [
+   "parameters"
+  ]
+ },
+ "image": {
+  "module": "actions.image_studio",
+  "attr": "image_tool",
+  "kw": [
+   "parameters",
+   "player"
+  ]
+ },
+ "it_support": {
+  "module": "actions.it_helper",
+  "attr": "it_tool",
+  "kw": [
+   "parameters"
+  ]
+ },
+ "presentation": {
+  "module": "actions.presentations",
+  "attr": "presentation_tool",
+  "kw": [
+   "parameters"
+  ]
+ },
+ "agenda": {
+  "module": "actions.agenda",
+  "attr": "agenda_tool",
+  "kw": [
+   "parameters"
+  ]
+ },
+ "autopilot": {
+  "module": "actions.research",
+  "attr": "data_tool",
+  "kw": [
+   "parameters",
+   "player"
+  ]
+ },
+ "vision": {
+  "module": "actions.live_vision",
+  "attr": "vision_tool",
+  "kw": [
+   "parameters"
+  ]
+ },
+ "shopify": {
+  "module": "actions.shopify_store",
+  "attr": "shopify_tool",
+  "kw": [
+   "parameters"
+  ]
+ },
+ "gmail": {
+  "module": "actions.gmail_box",
+  "attr": "gmail_tool",
+  "kw": [
+   "parameters"
+  ]
+ },
+ "meeting": {
+  "module": "actions.meeting",
+  "attr": "meeting_tool",
+  "kw": [
+   "parameters"
+  ]
+ },
+ "cyber_shield": {
+  "module": "actions.cyber_watch",
+  "attr": "cyber_watch_tool",
+  "kw": [
+   "parameters"
+  ]
+ },
+ "security_audit": {
+  "module": "actions.security_audit",
+  "attr": "security_audit_tool",
+  "kw": [
+   "parameters"
+  ]
+ },
+ "projects": {
+  "module": "actions.projects",
+  "attr": "projects_tool",
+  "kw": [
+   "parameters",
+   "player"
+  ]
+ },
+ "analyze_data": {
+  "module": "actions.research",
+  "attr": "data_tool",
+  "kw": [
+   "parameters",
+   "player"
+  ]
+ },
+ "update_alberto": {
+  "module": "actions.self_update",
+  "attr": "update_tool",
+  "kw": []
+ },
+ "flight_finder": {
+  "module": "actions.flight_finder",
+  "attr": "flight_finder",
+  "kw": [
+   "parameters",
+   "player"
+  ]
+ },
+ "replica_hq": {
+  "module": "actions.replica_hq",
+  "attr": "run",
+  "kw": [
+   "parameters",
+   "player"
+  ]
+ },
+ "music_player": {
+  "module": "actions.youtube_music",
+  "attr": "music_player",
+  "kw": [
+   "parameters",
+   "player",
+   "speak"
+  ]
+ },
+ "spotify_controller": {
+  "module": "actions.youtube_music",
+  "attr": "music_player",
+  "kw": [
+   "parameters",
+   "player",
+   "speak"
+  ]
+ }
+}
